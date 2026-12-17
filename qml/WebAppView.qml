@@ -65,7 +65,10 @@ Rectangle {
         anchors.top: wv._fullscreen ? parent.top : header.bottom
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         profile: wv.browser.webProfile
-        userScripts.collection: wv.browser.uaScripts
+        Component.onCompleted: Qt.callLater(function() {
+            if (wv.browser && wv.browser.uaScripts)
+                web.userScripts.collection = wv.browser.uaScripts
+        })
         url: wv.entry ? wv.entry.url : "about:blank"
         backgroundColor: wv.color
         settings.playbackRequiresUserGesture: false

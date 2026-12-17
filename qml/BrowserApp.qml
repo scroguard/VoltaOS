@@ -67,7 +67,16 @@ Rectangle {
     function _isGoogleLogin(u) { return /^https?:\/\/([^\/]*\.)?accounts\.google\.com(\/|$|\?)/.test(String(u)) }
     // shared with the web apps (same logins as the Browser), see WebAppView.qml
     readonly property alias webProfile: browserProfile
-    readonly property var uaScripts: webContent.userScripts.collection
+    // Plain JS script spec (never read webContent.userScripts during startup: crashes Qt 6.8 when Discarded)
+    readonly property var uaScripts: [
+        {
+            name: "uaFix",
+            injectionPoint: WebEngineScript.DocumentCreation,
+            worldId: WebEngineScript.MainWorld,
+            runsOnSubFrames: true,
+            sourceCode: "(function(){try{if(/(^|\\.)accounts\\.google\\.com$/.test(location.hostname))return;var b=[{brand:'Google Chrome',version:'140'},{brand:'Chromium',version:'140'},{brand:'Not=A?Brand',version:'24'}];var fl=b.map(function(x){return{brand:x.brand,version:x.version+'.0.0.0'}});var u={brands:b,mobile:false,platform:'Linux',toJSON:function(){return{brands:b,mobile:false,platform:'Linux'}},getHighEntropyValues:function(){return Promise.resolve({brands:b,mobile:false,platform:'Linux',platformVersion:'6.12.0',architecture:'x86',bitness:'64',model:'',wow64:false,uaFullVersion:'140.0.0.0',fullVersionList:fl})}};Object.defineProperty(Navigator.prototype,'userAgentData',{get:function(){return u},configurable:true});if(!window.chrome){window.chrome={runtime:{}}}}catch(e){}})();"
+        }
+    ]
     SystemHelper { id: uaFix; Component.onCompleted: { uaFix.installGoogleFix(browserProfile); uaFix.persistCookies(browserProfile, "browser") } }
 
     // Web profile with data saved to disk (VoltaBrowserData). No "offTheRecord: false":
@@ -763,15 +772,17 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         profile: browserProfile
-        userScripts.collection: [
-            {
-                name: "uaFix",
-                injectionPoint: WebEngineScript.DocumentCreation,
-                worldId: WebEngineScript.MainWorld,
-                runsOnSubFrames: true,
-                sourceCode: "(function(){try{if(/(^|\\.)accounts\\.google\\.com$/.test(location.hostname))return;var b=[{brand:'Google Chrome',version:'140'},{brand:'Chromium',version:'140'},{brand:'Not=A?Brand',version:'24'}];var fl=b.map(function(x){return{brand:x.brand,version:x.version+'.0.0.0'}});var u={brands:b,mobile:false,platform:'Linux',toJSON:function(){return{brands:b,mobile:false,platform:'Linux'}},getHighEntropyValues:function(){return Promise.resolve({brands:b,mobile:false,platform:'Linux',platformVersion:'6.12.0',architecture:'x86',bitness:'64',model:'',wow64:false,uaFullVersion:'140.0.0.0',fullVersionList:fl})}};Object.defineProperty(Navigator.prototype,'userAgentData',{get:function(){return u},configurable:true});if(!window.chrome){window.chrome={runtime:{}}}}catch(e){}})();"
-            }
-        ]
+        property bool _uaScriptsApplied: false
+        function applyUaScriptsIfActive() {
+            if (_uaScriptsApplied || lifecycleState !== WebEngineView.LifecycleState.Active) return
+            _uaScriptsApplied = true
+            Qt.callLater(function() {
+                if (webContent.lifecycleState === WebEngineView.LifecycleState.Active)
+                    webContent.userScripts.collection = browser.uaScripts
+            })
+        }
+        onLifecycleStateChanged: applyUaScriptsIfActive()
+        Component.onCompleted: applyUaScriptsIfActive()
         visible: !browser.chromeMode
         url: browser.chromeMode ? "about:blank" : "https://www.google.com"
 
