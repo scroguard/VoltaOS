@@ -41,4 +41,5 @@ if [ -f "$HOME/.config/volta-kiosk.env" ]; then
 fi
 
 # -d hides server-side window decorations; cage starts XWayland automatically when installed.
-exec /usr/bin/cage -d -- "${LAUNCH_CMD[@]}" "$@"
+# Log stdout/stderr to /tmp/volta-kiosk.log for easy debugging over SSH or tty2.
+exec /usr/bin/cage -d -- "${LAUNCH_CMD[@]}" "$@" > /tmp/volta-kiosk.log 2>&1

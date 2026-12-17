@@ -543,9 +543,10 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Files", &fileHelper);
 
     // MapLibre QML plugin: first the one included in third_party/maplibre (precompiled),
-    // otherwise the one installed on the system in /usr/local/qml.
+    // otherwise the one installed on the system in /usr/local.
     {
         const QString ml = projectDir() + "/third_party/maplibre";
+        bool bundledOk = false;
         if (QFileInfo::exists(ml + "/qml/MapLibre/qmldir")) {
             // the libraries must be loaded first, with the full path
             // The plugin's libraries have no search path of their own: their dependencies (Qt SQL from the
@@ -558,15 +559,27 @@ int main(int argc, char *argv[])
                                        ml + "/lib/libicui18n.so.76"}) {
                 if (QFileInfo::exists(dep)) QLibrary(dep).load();
             }
+            bundledOk = true;
             for (const char *lib : {"libQMapLibre.so.4", "libQMapLibreQuickPrivate.so.4", "libQMapLibreLocation.so.4"}) {
                 QLibrary l(ml + "/lib/" + lib);
                 l.setLoadHints(QLibrary::ExportExternalSymbolsHint);
-                if (!l.load()) qWarning().noquote() << "[maplibre] library not loaded:" << l.errorString();
+                if (!l.load()) {
+                    qWarning().noquote() << "[maplibre] library not loaded:" << l.errorString();
+                    bundledOk = false;
+                }
             }
-            QCoreApplication::addLibraryPath(ml + "/plugins");
-            engine.addImportPath(ml + "/qml");
-            qDebug().noquote() << "[maplibre] using the bundled version:" << ml;
+            if (bundledOk) {
+                QCoreApplication::addLibraryPath(ml + "/plugins");
+                engine.addImportPath(ml + "/qml");
+                qDebug().noquote() << "[maplibre] using the bundled version:" << ml;
+            } else {
+                qWarning() << "[maplibre] bundled plugin incompatible with system Qt — falling back to /usr/local";
+            }
         }
+        if (QFileInfo::exists("/usr/local/lib/plugins"))
+            QCoreApplication::addLibraryPath("/usr/local/lib/plugins");
+        if (QFileInfo::exists("/usr/local/lib/x86_64-linux-gnu/qt6/plugins"))
+            QCoreApplication::addLibraryPath("/usr/local/lib/x86_64-linux-gnu/qt6/plugins");
         engine.addImportPath("/usr/local/qml");
     }
 
