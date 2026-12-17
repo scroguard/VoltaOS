@@ -4,16 +4,40 @@ This guide sets up **Volta OS** on an `x86_64` **Dell SFF / OptiPlex** running m
 
 ---
 
-## 1. Install Minimal Debian 13 ("Trixie") on the Dell SFF
+## 1. Fastest Path: All-in-One Bootable Volta OS Installer ISO (Recommended)
+
+Instead of stepping through Debian's installer manually, you can build a single **hybrid UEFI + Legacy BIOS** USB-bootable ISO that installs minimal Debian 13 unattended and automatically provisions Volta OS on first boot:
+
+```bash
+./scripts/build-installer-iso.sh
+```
+
+*(Runs natively on Linux with `xorriso`, or automatically via Docker on macOS.)*
+
+Optional overrides before running:
+```bash
+VOLTA_USER=volta VOLTA_PASSWORD=volta VOLTA_TIMEZONE=America/Chicago ./scripts/build-installer-iso.sh
+```
+
+1. Flash `build/VoltaOS-Debian13-amd64-installer.iso` to a USB drive (BalenaEtcher, Rufus in **DD mode**, or `dd`).
+2. Plug **Ethernet** into the Dell SFF (for unattended internet access during netinst + first boot) and boot from the USB drive.
+3. Choose either boot entry (defaults after 5 seconds):
+   - **Install Volta OS (Auto — Wipes First Internal SSD)** — completely hands-free.
+   - **Install Volta OS (Interactive Disk Selection)** — same automation, but lets you pick the drive manually.
+4. After Debian installs and reboots, **`volta-firstboot.service`** automatically clones `VoltaOS`, runs `scripts/setup-dell-kiosk.sh` (live progress shown on screen and logged to `/var/log/volta-firstboot.log`), and reboots straight into **Volta OS**.
+5. Default SSH/login credentials: user **`volta`**, password **`volta`** (change with `passwd` after setup).
+
+---
+
+## 2. Manual Path: Minimal Debian 13 ("Trixie") Netinst
+
+If you prefer installing Debian 13 manually:
 
 1. Flash the **Debian 13 amd64 netinst** ISO to a USB stick.
 2. During **Software selection (`tasksel`)**, **uncheck** `Debian desktop environment` and `GNOME`.
    - Keep only **`SSH server`** (for easy remote tweaks) and **`standard system utilities`**.
 3. Use an SSD (SATA or NVMe) and make sure your user has `sudo` access.
-
----
-
-## 2. Clone Your Fork & Run the Fast-Boot Kiosk Installer
+4. Clone your fork and run the kiosk installer:
 
 ```bash
 sudo apt update && sudo apt install -y git

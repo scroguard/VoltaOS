@@ -1,0 +1,89 @@
+# Volta OS — Debian 13 ("Trixie") Unattended Preseed Configuration
+# Tokens @@VOLTA_*@@ are substituted by scripts/build-installer-iso.sh
+
+### Localization
+d-i debian-installer/language string en
+d-i debian-installer/country string US
+d-i debian-installer/locale string en_US.UTF-8
+d-i keyboard-configuration/xkb-keymap select us
+
+### Firmware & Network
+d-i hw-detect/load_firmware boolean true
+d-i netcfg/choose_interface select auto
+d-i netcfg/get_hostname string @@VOLTA_HOSTNAME@@
+d-i netcfg/get_domain string local
+d-i netcfg/wireless_wep string
+
+### Mirror (Debian 13 Trixie)
+d-i mirror/country string manual
+d-i mirror/http/hostname string deb.debian.org
+d-i mirror/http/directory string /debian
+d-i mirror/http/proxy string
+d-i apt-setup/non-free-firmware boolean true
+d-i apt-setup/contrib boolean true
+d-i apt-setup/cdrom/set-first boolean false
+
+### Clock & Timezone
+d-i clock-setup/utc boolean true
+d-i time/zone string @@VOLTA_TIMEZONE@@
+d-i clock-setup/ntp boolean true
+
+### User Account (root login disabled, sudo user created)
+d-i passwd/root-login boolean false
+d-i passwd/user-fullname string Volta OS
+d-i passwd/username string @@VOLTA_USER@@
+d-i passwd/user-password password @@VOLTA_PASSWORD@@
+d-i passwd/user-password-again password @@VOLTA_PASSWORD@@
+d-i user-setup/allow-password-weak boolean true
+d-i user-setup/encrypt-home boolean false
+
+### Disk Partitioning — automatically picks first internal non-removable SSD (NVMe or SATA)
+d-i partman/early_command string \
+    TARGET=""; \
+    for d in /sys/block/nvme* /sys/block/sd* /sys/block/vd*; do \
+        [ -e "$d/removable" ] || continue; \
+        [ "$(cat "$d/removable")" = "0" ] || continue; \
+        TARGET="/dev/$(basename "$d")"; \
+        break; \
+    done; \
+    if [ -n "$TARGET" ]; then \
+        debconf-set partman-auto/disk "$TARGET"; \
+        debconf-set grub-installer/bootdev "$TARGET"; \
+    fi
+
+d-i partman-auto/method string regular
+d-i partman-auto/choose_recipe select atomic
+d-i partman-lvm/device_remove_lvm boolean true
+d-i partman-md/device_remove_md boolean true
+d-i partman-lvm/confirm boolean true
+d-i partman-lvm/confirm_nooverwrite boolean true
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+d-i partman-basicfilesystems/no_swap boolean false
+
+### Minimal Base System (NO GNOME / NO Desktop Environment)
+tasksel tasksel/first multiselect standard, ssh-server
+d-i pkgsel/include string sudo git curl ca-certificates network-manager
+d-i pkgsel/upgrade select full-upgrade
+popularity-contest popularity-contest/participate boolean false
+
+### Bootloader (UEFI + BIOS)
+d-i grub-installer/only_debian boolean true
+d-i grub-installer/with_other_os boolean false
+d-i grub-installer/bootdev string default
+
+### Stage First-Boot Volta OS Installer
+d-i preseed/late_command string \
+    in-target sh -c 'echo "@@VOLTA_USER@@ ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-volta-nopasswd && chmod 0440 /etc/sudoers.d/90-volta-nopasswd'; \
+    cp /cdrom/volta/volta-firstboot.sh /target/usr/local/sbin/volta-firstboot.sh; \
+    chmod 0755 /target/usr/local/sbin/volta-firstboot.sh; \
+    cp /cdrom/volta/volta-firstboot.service /target/etc/systemd/system/volta-firstboot.service; \
+    cp /cdrom/volta/volta-install.conf /target/etc/volta-install.conf; \
+    in-target systemctl enable volta-firstboot.service; \
+    in-target systemctl enable ssh.service; \
+    in-target systemctl enable NetworkManager.service
+
+### Reboot automatically into First-Boot Volta OS Provisioning
+d-i finish-install/reboot_in_progress note

@@ -26,8 +26,8 @@ qt6-webengine-dev qt6-multimedia-dev qt6-websockets-dev qt6-positioning-dev qt6-
 qt6-virtualkeyboard-dev qt6-wayland-dev qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev \
 qml6-module-qtquick-controls qml6-module-qtquick3d qml6-module-qtwebengine"
 fi
-sudo apt update
-sudo apt install -y $PKGS
+sudo DEBIAN_FRONTEND=noninteractive apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $PKGS
 
 say "2/4  Python libraries"
 pip install --user --break-system-packages -r requirements.txt \

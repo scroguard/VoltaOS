@@ -30,8 +30,8 @@ command -v apt >/dev/null || die "Debian 13 (apt) required."
 USER_NAME="$(id -un)"
 
 say "1/7  Installing lightweight Wayland kiosk (cage + XWayland), graphics, audio, Bluetooth, and CAN packages"
-sudo apt update
-sudo apt install -y \
+sudo DEBIAN_FRONTEND=noninteractive apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     cage xwayland seatd \
     libgl1 libegl1 libopengl0 libgbm1 libdrm2 mesa-vulkan-drivers \
     libx11-6 libx11-xcb1 libxcb1 libxcb-dri3-0 libxcb-cursor0 \

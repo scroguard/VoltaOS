@@ -1,0 +1,17 @@
+[Unit]
+Description=Volta OS First-Boot Provisioning (clones and builds VoltaOS kiosk)
+After=network-online.target NetworkManager.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/volta-firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/volta-firstboot.sh
+StandardOutput=journal+console
+StandardError=journal+console
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=multi-user.target
