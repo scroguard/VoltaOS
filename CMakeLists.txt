@@ -50,10 +50,18 @@ find_package(Qt6 OPTIONAL_COMPONENTS WaylandCompositor QUIET)
 # once in their own library; the head unit certificate is baked into AaCert.cpp.
 find_package(OpenSSL REQUIRED)
 include(third_party/aap_protobuf/AapProtobuf.cmake)
-file(READ third_party/aap_cert/headunit.crt AA_CERT_PEM)
-file(READ third_party/aap_cert/headunit.key AA_KEY_PEM)
+set(AA_CERT_PEM "")
+set(AA_KEY_PEM "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/aap_cert/headunit.crt"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/aap_cert/headunit.key")
+    file(READ third_party/aap_cert/headunit.crt AA_CERT_PEM)
+    file(READ third_party/aap_cert/headunit.key AA_KEY_PEM)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        third_party/aap_cert/headunit.crt third_party/aap_cert/headunit.key)
+else()
+    message(STATUS "third_party/aap_cert/headunit.key not present — native AA will load cert/key from ~/.local/share/volta_os/ at runtime")
+endif()
 configure_file(src/androidauto/AaCert.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/AaCert.cpp @ONLY)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS third_party/aap_cert/headunit.crt third_party/aap_cert/headunit.key)
 
 # ── Executable ────────────────────────────────────────────────────────────────
 qt_add_executable(VoltaOS
