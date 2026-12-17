@@ -41,7 +41,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     pipewire pipewire-pulse wireplumber pulseaudio-utils \
     bluez bluez-obexd network-manager mpv \
     can-utils iproute2 \
-    python3 python3-pip python3-dbus python3-gi python3-can \
+    python3 python3-pip python3-dbus python3-gi python3-can python3-numpy \
     git curl
 
 # Ensure user can access DRM/input/audio/video/dialout (USB GPS)

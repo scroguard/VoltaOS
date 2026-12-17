@@ -21,6 +21,7 @@ CLI quick test:
 """
 import argparse
 import json
+import logging
 import math
 import os
 import sys
@@ -30,6 +31,7 @@ from pathlib import Path
 
 try:
     import can  # python-can
+    logging.getLogger("can").setLevel(logging.CRITICAL)
     HAVE_CAN = True
 except ImportError:
     can = None
