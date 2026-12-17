@@ -1,0 +1,8 @@
+# Volta OS — SocketCAN auto-bringup for USB-to-CAN adapters (DSD TECH SH-C30A / CANable gs_usb)
+# Install to /etc/udev/rules.d/52-volta-canbus.rules and run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# Matches any SocketCAN network interface backed by the mainline gs_usb driver
+# (including DSD TECH SH-C30A / SH-C30G running candleLight firmware) and brings
+# it up via volta-can@<ifname>.service in safe listen-only mode at 500 kbps.
+SUBSYSTEM=="net", ACTION=="add", KERNEL=="can*", DRIVERS=="gs_usb", TAG+="systemd", ENV{SYSTEMD_WANTS}="volta-can@%k.service"

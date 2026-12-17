@@ -23,3 +23,6 @@ mutagen>=1.47
 # ── phone, Wi-Fi, Bluetooth (D-Bus) ────────────────────────────────
 dbus-next>=0.2.3
 vobject>=0.9
+
+# ── vehicle CAN bus (canbus_service.py, Linux SocketCAN) ──────────
+python-can>=4.3

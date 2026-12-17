@@ -155,7 +155,7 @@ static bool appIsClosing() { return g_quitting || QCoreApplication::closingDown(
 static const QString kOurScripts =
     QStringLiteral("^/usr/bin/python3 [^ ]*/(map_service|map_proxy|ytmusic_scraper_service|"
                    "spotify_scraper_service|phone_service|network_settings_service|"
-                   "podcast_service)\\.py$");   // ALL those started with startPy()
+                   "podcast_service|canbus_service)\\.py$");   // ALL those started with startPy()
 static const QString kOurMpv = QStringLiteral("--input-ipc-server=/tmp/volta_mpv.sock");
 
 static void killStaleOurProcesses()
@@ -504,6 +504,7 @@ int main(int argc, char *argv[])
     }
     QTimer::singleShot(2000, &app, [&app]() { startPy("phone_service.py", &app); });  // Bluetooth: contatti/chiamate/SMS via D-Bus (com.volta.Phone)
     startPy("network_settings_service.py", &app);  // Real Wi-Fi/Bluetooth for the Settings (port 9097)
+    startPy("canbus_service.py", &app);            // Passive SocketCAN telemetry (port 9096)
     startNodeServer(&app);
 
     // Created BEFORE the QML engine (which uses it) so it is destroyed AFTER.

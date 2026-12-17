@@ -1,0 +1,17 @@
+[Unit]
+Description=Volta OS SocketCAN interface (%I) for 2007 Tahoe HS-GMLAN
+After=sys-subsystem-net-devices-%i.device
+BindsTo=sys-subsystem-net-devices-%i.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Optional override file: set CAN_BITRATE=500000 and CAN_LISTEN_ONLY=on|off
+Environment="CAN_BITRATE=500000"
+Environment="CAN_LISTEN_ONLY=on"
+EnvironmentFile=-/etc/default/volta-can
+ExecStart=/bin/sh -c '/usr/sbin/ip link set %i down 2>/dev/null || true; /usr/sbin/ip link set %i up type can bitrate "$CAN_BITRATE" listen-only "$CAN_LISTEN_ONLY" restart-ms 100'
+ExecStop=/usr/sbin/ip link set %i down
+
+[Install]
+WantedBy=multi-user.target

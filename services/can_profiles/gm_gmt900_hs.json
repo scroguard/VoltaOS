@@ -1,0 +1,48 @@
+{
+  "name": "2007 Chevrolet Tahoe (GMT900) — High-Speed GMLAN (500 kbps)",
+  "notes": "Standard GM E38 ECM / T42 TCM High-Speed GMLAN (OBD-II Pins 6 & 14, 500 kbps). Verify byte offsets against your truck with `python3 services/canbus_service.py --sniff` or `candump can0` and adjust here if your calibration differs.",
+  "bitrate": 500000,
+  "signals": {
+    "rpm": {
+      "can_id": "0x0C9",
+      "bytes": [1, 2],
+      "endian": "big",
+      "scale": 0.25,
+      "offset": 0.0,
+      "max_valid": 8000
+    },
+    "speed_kmh": {
+      "can_id": "0x3E9",
+      "bytes": [0, 1],
+      "endian": "big",
+      "scale": 0.015625,
+      "offset": 0.0,
+      "max_valid": 260
+    },
+    "gear": {
+      "can_id": "0x1F5",
+      "byte": 3,
+      "mask": "0x0F",
+      "shift": 0,
+      "map": {
+        "0": "P",
+        "1": "P",
+        "2": "R",
+        "3": "N",
+        "4": "D",
+        "5": "D",
+        "6": "D",
+        "7": "D",
+        "13": "N",
+        "14": "R",
+        "15": "P"
+      }
+    },
+    "coolant_c": {
+      "can_id": "0x4C1",
+      "byte": 2,
+      "scale": 1.0,
+      "offset": -40.0
+    }
+  }
+}

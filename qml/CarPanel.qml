@@ -66,6 +66,49 @@ Item {
             Component.onCompleted: carPanel.car3DLoaded()
         }
 
+        // ════════ TELEMETRIA CAN BUS (canbus_service.py :9096) ════════
+        property bool   canFresh:       false
+        property string canGear:        "P"
+        property string canSpeedValue:  "0"
+        property string canSpeedUnit:   "mph"
+        property real   canSpeedBarPct: 0
+        property bool   _canPollBusy:   false
+
+        Timer {
+            id: canPollTimer
+            interval: 150
+            repeat: true
+            running: true
+            onTriggered: {
+                if (mainRect._canPollBusy) return
+                mainRect._canPollBusy = true
+                var xhr = new XMLHttpRequest()
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState !== XMLHttpRequest.DONE) return
+                    mainRect._canPollBusy = false
+                    if (xhr.status !== 200) {
+                        mainRect.canFresh = false
+                        return
+                    }
+                    try {
+                        var d = JSON.parse(xhr.responseText)
+                        mainRect.canFresh = !!d.fresh
+                        if (d.speedUnit) mainRect.canSpeedUnit = String(d.speedUnit)
+                        if (d.fresh) {
+                            mainRect.canGear = d.gear ? String(d.gear) : "P"
+                            mainRect.canSpeedValue = String(d.speedDisplay !== undefined ? d.speedDisplay : 0)
+                            mainRect.canSpeedBarPct = Number(d.speedBarPct || 0)
+                        } else {
+                            mainRect.canSpeedValue = "0"
+                            mainRect.canSpeedBarPct = 0
+                        }
+                    } catch (e) {}
+                }
+                xhr.open("GET", "http://127.0.0.1:9096/can/state")
+                xhr.send()
+            }
+        }
+
         // ════════ STRUMENTI SOVRAPPOSTI (KM/H E SEGNALI) ════════
         SpeedBar {
             id: speedBar
@@ -73,7 +116,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 220 } }
             x: carPanel.rhd ? parent.width - width - 8 : 8; y: 46; z: 10
             height: 190
-            fillPct: 0 // To be connected to the real GPS if you want
+            fillPct: mainRect.canSpeedBarPct
         }
 
         SpeedCluster {
@@ -83,9 +126,9 @@ Item {
             x: carPanel.rhd ? parent.width - width - 24 : 24; y: 12; z: 10
             lightTheme: carPanel._lt
             rhd:        carPanel.rhd
-            gear:       "P"
-            speedValue: "0"
-            speedUnit:  "km/h"
+            gear:       mainRect.canGear
+            speedValue: mainRect.canSpeedValue
+            speedUnit:  mainRect.canSpeedUnit
             headlightOn: true
             seatbeltOn:  true
         }
