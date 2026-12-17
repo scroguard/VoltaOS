@@ -19,12 +19,19 @@ fi
 
 say "1/4  System packages (asks for the password)"
 PKGS="build-essential cmake pkg-config git mpv libwayland-dev wayland-protocols libx11-dev \
-libusb-1.0-0-dev libavcodec-dev libavutil-dev python3 python3-pip python3-dbus python3-gi network-manager bluez pipewire-pulse"
+libusb-1.0-0-dev libavcodec-dev libavutil-dev libssl-dev libprotobuf-dev protobuf-compiler \
+python3 python3-pip python3-dbus python3-gi network-manager bluez bluez-obexd pipewire-pulse"
 if [ -z "$QTPREFIX" ]; then
     PKGS="$PKGS qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-quick3d-dev \
 qt6-webengine-dev qt6-multimedia-dev qt6-websockets-dev qt6-positioning-dev qt6-location-dev \
-qt6-virtualkeyboard-dev qt6-wayland-dev qt6-tools-dev qt6-l10n-tools libqt6opengl6-dev \
-qml6-module-qtquick-controls qml6-module-qtquick3d qml6-module-qtwebengine"
+qt6-virtualkeyboard-dev qt6-wayland-dev qt6-wayland-dev-tools qt6-wayland qt6-tools-dev qt6-l10n-tools \
+libqt6opengl6-dev qt6-5compat-dev qt6-svg-dev qt6-image-formats-plugins \
+qml6-module-qtcore qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
+qml6-module-qtquick-layouts qml6-module-qtquick-effects qml6-module-qtquick-shapes \
+qml6-module-qtquick-virtualkeyboard qml6-module-qtquick3d qml6-module-qtquick3d-assetutils \
+qml6-module-qtquick3d-helpers qml6-module-qtwebengine qml6-module-qtwebsockets \
+qml6-module-qtwayland-compositor qml6-module-qtmultimedia qml6-module-qtlocation \
+qml6-module-qtpositioning qml6-module-qt5compat-graphicaleffects"
 fi
 sudo DEBIAN_FRONTEND=noninteractive apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $PKGS
