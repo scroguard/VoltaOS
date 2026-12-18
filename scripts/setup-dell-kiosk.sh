@@ -51,7 +51,10 @@ say "2/7  Installing Python service dependencies"
 pip install --user --break-system-packages -r "$DIR/requirements.txt"
 
 if [ "$MODE" = "source" ]; then
-    say "3/7  Installing build dependencies and compiling Volta OS from source"
+    say "3/7  Installing Qt 6.11.1 (for native MapLibre maps) and compiling Volta OS from source"
+    if [ "$(uname -m)" = "x86_64" ]; then
+        "$DIR/scripts/install-qt611.sh"
+    fi
     "$DIR/install.sh"
 else
     say "3/7  Skipping source build (--appimage mode)"

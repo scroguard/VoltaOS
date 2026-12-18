@@ -49,6 +49,7 @@ cd ~/volta_os
 *(If you'd rather run a prebuilt x86_64 AppImage instead of compiling from source, drop `VoltaOS-*-x86_64.AppImage` in `~/volta_os` and run `./scripts/setup-dell-kiosk.sh --appimage`.)*
 
 What `setup-dell-kiosk.sh` configures:
+- **Qt 6.11.1 + native MapLibre maps:** Runs `scripts/install-qt611.sh` (via `aqtinstall` into `~/Qt/6.11.1/gcc_64`) so VoltaOS builds against Qt 6.11.1 and loads the bundled `third_party/maplibre/` navigation plugin out of the box.
 - **Lightweight kiosk:** `cage` + `xwayland` on `tty1` with passwordless autologin (no GDM, no GNOME Shell).
 - **Fast boot:** GRUB timeout set to `0`, `NetworkManager-wait-online` masked, `multi-user.target` default.
 - **Audio & phone stack:** `pipewire-pulse`, `wireplumber`, `bluez`, `bluez-obexd`, `network-manager`, `mpv`.

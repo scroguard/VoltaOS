@@ -42,7 +42,14 @@ pip install --user --break-system-packages -r requirements.txt \
 
 say "3/4  Building (it can take several minutes)"
 CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release"
-[ -n "$QTPREFIX" ] && CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_PREFIX_PATH=$QTPREFIX"
+if [ -n "$QTPREFIX" ]; then
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_PREFIX_PATH=$QTPREFIX"
+    # If an earlier build used Debian's system Qt (e.g. 6.8.2), clear stale CMake cache cleanly
+    if [ -f build/Release/CMakeCache.txt ] && ! grep -q "Qt6_DIR:PATH=$QTPREFIX" build/Release/CMakeCache.txt; then
+        echo "Switching CMake cache to $QTPREFIX..."
+        rm -rf build/Release/CMakeCache.txt build/Release/CMakeFiles
+    fi
+fi
 cmake -B build/Release $CMAKE_ARGS
 cmake --build build/Release -j"$(nproc)"
 

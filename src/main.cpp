@@ -43,6 +43,7 @@
 #include "DirtyProbe.h"
 #endif
 #include <QLibrary>
+#include <QLibraryInfo>
 
 // Project folder (Python scripts, assets, keys.env). Order:
 //   1. variabile d'ambiente VOLTA_DIR
@@ -553,11 +554,18 @@ int main(int argc, char *argv[])
             // AppImage, ICU 76 next to them) must already be loaded, otherwise on a system without Qt
             // the map does not start. Files that do not exist are skipped (normal installations).
             const QString appLib = QCoreApplication::applicationDirPath() + "/../lib/";
-            for (const QString &dep : {appLib + "libQt6Sql.so.6", appLib + "libQt6Positioning.so.6",
+            const QString qtLib  = QLibraryInfo::path(QLibraryInfo::LibrariesPath) + "/";
+            for (const QString &dep : {qtLib + "libQt6Sql.so.6", qtLib + "libQt6Positioning.so.6",
+                                       qtLib + "libQt6Location.so.6",
+                                       appLib + "libQt6Sql.so.6", appLib + "libQt6Positioning.so.6",
                                        appLib + "libQt6Location.so.6",
                                        ml + "/lib/libicudata.so.76", ml + "/lib/libicuuc.so.76",
                                        ml + "/lib/libicui18n.so.76"}) {
-                if (QFileInfo::exists(dep)) QLibrary(dep).load();
+                if (QFileInfo::exists(dep)) {
+                    QLibrary d(dep);
+                    d.setLoadHints(QLibrary::ExportExternalSymbolsHint);
+                    d.load();
+                }
             }
             bundledOk = true;
             for (const char *lib : {"libQMapLibre.so.4", "libQMapLibreQuickPrivate.so.4", "libQMapLibreLocation.so.4"}) {
@@ -576,6 +584,8 @@ int main(int argc, char *argv[])
                 qWarning() << "[maplibre] bundled plugin incompatible with system Qt — falling back to /usr/local";
             }
         }
+        if (QFileInfo::exists("/usr/local/plugins"))
+            QCoreApplication::addLibraryPath("/usr/local/plugins");
         if (QFileInfo::exists("/usr/local/lib/plugins"))
             QCoreApplication::addLibraryPath("/usr/local/lib/plugins");
         if (QFileInfo::exists("/usr/local/lib/x86_64-linux-gnu/qt6/plugins"))
