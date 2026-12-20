@@ -164,7 +164,15 @@ if [ ! -f "$PASSWD_MARKER" ]; then
     sudo touch "$PASSWD_MARKER"
 fi
 
-say "7/8  Configuring tty1 autologin directly into Volta OS (cage kiosk)"
+say "7/8  Configuring tty1 autologin directly into Volta OS (cage kiosk) and default 3D Tahoe"
+# Pre-install the white 2007 Tahoe as the default 3D car if no user car is configured yet
+CAR_DIR="$HOME/.config/volta/car"
+if [ -f "$DIR/assets/car3d/tahoe_2007_white.glb" ] && [ ! -f "$CAR_DIR/current" ]; then
+    mkdir -p "$CAR_DIR"
+    cp "$DIR/assets/car3d/tahoe_2007_white.glb" "$CAR_DIR/auto_tahoe2007.glb"
+    echo '{"name":"2007 Chevrolet Tahoe"}' > "$CAR_DIR/auto_tahoe2007.meta.json"
+    printf 'auto_tahoe2007' > "$CAR_DIR/current"
+fi
 chmod +x "$DIR/scripts/volta-kiosk-launch.sh"
 sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
 sudo tee /etc/systemd/system/getty@tty1.service.d/autologin.conf >/dev/null <<EOF

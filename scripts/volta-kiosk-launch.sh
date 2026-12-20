@@ -27,9 +27,9 @@ else
     fi
 fi
 
-# VoltaOS uses XWayland (xcb + xcb_egl) so QtVirtualKeyboard and nested WaylandCompositor both work.
+# VoltaOS uses XWayland (xcb) so QtVirtualKeyboard works cleanly; xcb_glx avoids Mesa iris/MapLibre EGL crashes on Intel GPUs.
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
-export QT_XCB_GL_INTEGRATION="${QT_XCB_GL_INTEGRATION:-xcb_egl}"
+export QT_XCB_GL_INTEGRATION="${QT_XCB_GL_INTEGRATION:-xcb_glx}"
 export QT_WAYLAND_CLIENT_BUFFER_INTEGRATION="${QT_WAYLAND_CLIENT_BUFFER_INTEGRATION:-wayland-egl;linux-dmabuf-unstable-v1}"
 
 # US units & Tahoe CAN defaults (override in ~/.config/volta-kiosk.env)
