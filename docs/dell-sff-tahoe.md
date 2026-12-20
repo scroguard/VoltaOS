@@ -52,7 +52,7 @@ What `setup-dell-kiosk.sh` configures:
 - **Qt 6.11.1 + native MapLibre maps:** Runs `scripts/install-qt611.sh` (via `aqtinstall` into `~/Qt/6.11.1/gcc_64`) so VoltaOS builds against Qt 6.11.1 and loads the bundled `third_party/maplibre/` navigation plugin out of the box.
 - **Lightweight kiosk:** `cage` + `xwayland` on `tty1` with passwordless autologin (no GDM, no GNOME Shell).
 - **Fast boot:** GRUB timeout set to `0`, `NetworkManager-wait-online` masked, `multi-user.target` default.
-- **Audio & phone stack:** `pipewire-pulse`, `wireplumber`, `bluez`, `bluez-obexd`, `network-manager`, `mpv`.
+- **Audio & phone stack:** `pipewire-audio` (`libspa-0.2-bluetooth`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`), `bluez` configured as Car Audio (`Class = 0x200420`), `bluez-obexd`, `network-manager`, `wpasupplicant`, Wi-Fi/BT firmware (`firmware-iwlwifi`, `firmware-realtek`, `firmware-atheros`), `polkitd` rules for non-root Wi-Fi management, and `mpv`.
 - **USB & CAN udev rules:** Android Auto USB rule + `gs_usb` SocketCAN rule bringing `can0` up automatically at **500 kbps in passive `listen-only` mode**.
 
 Reboot and check boot timing over SSH (or press `Ctrl+Alt+F2` for a terminal):

@@ -38,14 +38,19 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     libfontconfig1 libfreetype6 libexpat1 \
     libwayland-client0 libwayland-server0 \
     libasound2t64 libusb-1.0-0 libcom-err2 libfuse2t64 \
-    pipewire pipewire-pulse wireplumber pulseaudio-utils \
-    bluez bluez-obexd network-manager mpv \
+    pipewire-audio libspa-0.2-bluetooth pipewire-alsa pipewire-pulse wireplumber pulseaudio-utils \
+    bluez bluez-obexd network-manager wpasupplicant rfkill wireless-regdb polkitd mpv \
     can-utils iproute2 \
     python3 python3-pip python3-dbus python3-gi python3-can python3-numpy \
     git curl
 
-# Ensure user can access DRM/input/audio/video/dialout (USB GPS)
-sudo usermod -aG video,render,audio,input,dialout,plugdev "$USER_NAME" || true
+# Wi-Fi & Bluetooth hardware firmware (Intel, Realtek, Qualcomm/Atheros, USB dongles)
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    firmware-iwlwifi firmware-realtek firmware-atheros firmware-misc-nonfree || \
+    echo "[warn] Some non-free-firmware packages could not be installed (check non-free-firmware repo)."
+
+# Ensure user can access DRM/input/audio/video/dialout (USB GPS), Bluetooth, and NetworkManager
+sudo usermod -aG video,render,audio,input,dialout,plugdev,bluetooth,netdev "$USER_NAME" || true
 
 say "2/7  Installing Python service dependencies"
 pip install --user --break-system-packages -r "$DIR/requirements.txt"
@@ -79,8 +84,48 @@ sudo systemctl daemon-reload
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 
-say "5/7  Enabling PipeWire, Bluetooth, and NetworkManager"
-sudo systemctl enable --now NetworkManager bluetooth
+say "5/7  Configuring Wi-Fi permissions, BlueZ Car Audio profile, and PipeWire/WirePlumber"
+sudo mkdir -p /etc/wireplumber/wireplumber.conf.d /etc/polkit-1/rules.d
+sudo cp "$DIR/packaging/kiosk/50-volta-bluetooth.conf" /etc/wireplumber/wireplumber.conf.d/
+sudo cp "$DIR/packaging/kiosk/50-volta-net-bt.rules" /etc/polkit-1/rules.d/
+
+# Configure BlueZ as a Car Audio receiver (Class 0x200420) with AutoEnable + FastConnectable
+if [ -f /etc/bluetooth/main.conf ]; then
+    sudo cp -n /etc/bluetooth/main.conf /etc/bluetooth/main.conf.volta-bak || true
+    sudo python3 - <<'PY'
+from pathlib import Path
+import re
+
+p = Path("/etc/bluetooth/main.conf")
+txt = p.read_text(encoding="utf-8")
+
+def set_kv(text, section, key, value):
+    sec_re = re.compile(rf"(^\[{re.escape(section)}\]\s*$)", re.M)
+    m = sec_re.search(text)
+    if not m:
+        return text.rstrip() + f"\n\n[{section}]\n{key} = {value}\n"
+    start = m.end()
+    next_sec = re.search(r"^\[[^\]]+\]\s*$", text[start:], re.M)
+    end = start + next_sec.start() if next_sec else len(text)
+    body = text[start:end]
+    key_re = re.compile(rf"^[#\s]*{re.escape(key)}\s*=.*$", re.M)
+    if key_re.search(body):
+        body = key_re.sub(f"{key} = {value}", body, count=1)
+    else:
+        body = f"\n{key} = {value}" + body
+    return text[:start] + body + text[end:]
+
+txt = set_kv(txt, "General", "Class", "0x200420")
+txt = set_kv(txt, "General", "FastConnectable", "true")
+txt = set_kv(txt, "General", "ControllerMode", "dual")
+txt = set_kv(txt, "Policy", "AutoEnable", "true")
+p.write_text(txt, encoding="utf-8")
+PY
+fi
+
+sudo rfkill unblock wifi bluetooth 2>/dev/null || true
+sudo systemctl enable --now NetworkManager bluetooth polkit 2>/dev/null || sudo systemctl enable --now NetworkManager bluetooth
+sudo loginctl enable-linger "$USER_NAME" 2>/dev/null || true
 systemctl --user enable pipewire pipewire-pulse wireplumber || true
 
 say "6/7  Configuring passwordless tty1 autologin directly into Volta OS (cage kiosk)"
