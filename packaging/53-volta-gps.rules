@@ -1,0 +1,17 @@
+# Volta OS — USB GPS receiver rules (prevents ModemManager from probing/locking USB GPS)
+# Installed to /etc/udev/rules.d/53-volta-gps.rules
+#
+# When a cellular modem is also installed, ModemManager probes unknown ttyACM/ttyUSB ports
+# with AT commands. Marking USB GPS devices with ID_MM_DEVICE_IGNORE="1" ensures ModemManager
+# leaves the dedicated USB GPS untouched while VoltaOS's GpsService opens it at 10 Hz.
+
+# u-blox AG (u-blox 7 / 8 / M8 / M9 / M10 — vendor 1546) — preferred primary USB GPS
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1546", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", SYMLINK+="volta-gps"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1546", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# GlobalSat BU-353 / Prolific PL2303 GPS dongles (067b:2303 / 23a3)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303|23a3", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", SYMLINK+="volta-gps"
+SUBSYSTEM=="usb", ATTR{idVendor}=="067b", ATTR{idProduct}=="2303|23a3", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# MediaTek / SiRF / SkyTraq common USB GPS bridges (Silicon Labs CP210x 10c4:ea60)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"

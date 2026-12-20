@@ -59,8 +59,9 @@ echo "==> Running Dell SFF fast-boot kiosk & CAN bus installer (--$VOLTA_INSTALL
 export DEBIAN_FRONTEND=noninteractive
 sudo -u "$VOLTA_USER" -H bash -lc "cd '$VOLTA_DIR' && ./scripts/setup-dell-kiosk.sh --$VOLTA_INSTALL_MODE"
 
-echo "==> Marking first-boot provisioning complete..."
+echo "==> Marking first-boot provisioning complete and removing temporary passwordless sudo..."
 touch "$DONE_FLAG"
+rm -f /etc/sudoers.d/90-volta-nopasswd
 systemctl disable volta-firstboot.service || true
 
 echo "================================================================"

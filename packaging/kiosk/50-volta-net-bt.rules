@@ -1,7 +1,8 @@
-// Volta OS — allow non-root kiosk users in netdev/bluetooth to manage Wi-Fi via NetworkManager (nmcli)
+// Volta OS — allow non-root kiosk users in netdev to manage Wi-Fi & cellular via NetworkManager/ModemManager
 // Installed to /etc/polkit-1/rules.d/50-volta-net-bt.rules
 polkit.addRule(function(action, subject) {
-    if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0 &&
+    if ((action.id.indexOf("org.freedesktop.NetworkManager.") === 0 ||
+         action.id.indexOf("org.freedesktop.ModemManager1.") === 0) &&
         subject.isInGroup("netdev")) {
         return polkit.Result.YES;
     }

@@ -4,6 +4,7 @@
 #include <QTimer>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QDebug>
 #include <QProcess>
 #include <QRegularExpression>
@@ -56,6 +57,12 @@ QStringList GpsService::candidatePorts()
 {
     const QString forced = qEnvironmentVariable("GPS_PORT");
     if (!forced.isEmpty()) return {forced};
+    QStringList preferred;
+    const QFileInfo gpsLink(QStringLiteral("/dev/volta-gps"));
+    if (gpsLink.exists()) {
+        const QString target = gpsLink.canonicalFilePath();
+        if (!target.isEmpty()) preferred << target;
+    }
     static const QStringList notGps = {
         QStringLiteral("2e8a"),   // Raspberry Pi Pico / MicroPython
         QStringLiteral("2341"), QStringLiteral("2a03"),   // Arduino
@@ -67,11 +74,13 @@ QStringList GpsService::candidatePorts()
         {QStringLiteral("ttyACM*"), QStringLiteral("ttyUSB*")}, QDir::System, QDir::Name);
     QStringList ublox, others;
     for (const QString &n : names) {
+        const QString devPath = QStringLiteral("/dev/") + n;
+        if (preferred.contains(devPath)) continue;
         const QString v = usbVendor(n);
-        if (v == QLatin1String("1546")) ublox << QStringLiteral("/dev/") + n;
-        else if (!notGps.contains(v)) others << QStringLiteral("/dev/") + n;
+        if (v == QLatin1String("1546")) ublox << devPath;
+        else if (!notGps.contains(v)) others << devPath;
     }
-    return ublox + others;
+    return preferred + ublox + others;
 }
 
 void GpsService::setBaud(int fd, int baud)

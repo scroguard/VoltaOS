@@ -25,7 +25,7 @@ VOLTA_USER=volta VOLTA_PASSWORD=volta VOLTA_TIMEZONE=America/Chicago ./scripts/b
    - **Install Volta OS (Auto — Wipes First Internal SSD)** — completely hands-free.
    - **Install Volta OS (Interactive Disk Selection)** — same automation, but lets you pick the drive manually.
 4. After Debian installs and reboots, **`volta-firstboot.service`** automatically clones `VoltaOS`, runs `scripts/setup-dell-kiosk.sh` (live progress shown on screen and logged to `/var/log/volta-firstboot.log`), and reboots straight into **Volta OS**.
-5. Default SSH/login credentials: user **`volta`**, password **`volta`** (change with `passwd` after setup).
+5. **First login & SSH:** Default user **`volta`**, password **`volta`**, hostname **`volta-tahoe`**. On your very first login (either on `tty1` before Volta OS starts, or via **`ssh -p 2222 volta@volta-tahoe`**), Linux will require you to change the default password (with no recurring expiration afterward). Full logs are saved at `/var/log/volta-firstboot.log`.
 
 ---
 
@@ -52,8 +52,9 @@ What `setup-dell-kiosk.sh` configures:
 - **Qt 6.11.1 + native MapLibre maps:** Runs `scripts/install-qt611.sh` (via `aqtinstall` into `~/Qt/6.11.1/gcc_64`) so VoltaOS builds against Qt 6.11.1 and loads the bundled `third_party/maplibre/` navigation plugin out of the box.
 - **Lightweight kiosk:** `cage` + `xwayland` on `tty1` with passwordless autologin (no GDM, no GNOME Shell).
 - **Fast boot:** GRUB timeout set to `0`, `NetworkManager-wait-online` masked, `multi-user.target` default.
-- **Audio & phone stack:** `pipewire-audio` (`libspa-0.2-bluetooth`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`), `bluez` configured as Car Audio (`Class = 0x200420`), `bluez-obexd`, `network-manager`, `wpasupplicant`, Wi-Fi/BT firmware (`firmware-iwlwifi`, `firmware-realtek`, `firmware-atheros`), `polkitd` rules for non-root Wi-Fi management, and `mpv`.
-- **USB & CAN udev rules:** Android Auto USB rule + `gs_usb` SocketCAN rule bringing `can0` up automatically at **500 kbps in passive `listen-only` mode**.
+- **Audio, Wi-Fi, Bluetooth & cellular stack:** `pipewire-audio` (`libspa-0.2-bluetooth`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`), `bluez` configured as Car Audio (`Class = 0x200420`), `bluez-obexd`, `network-manager`, `wpasupplicant`, `modemmanager` + `libqmi-utils`/`libmbim-utils`/`usb-modeswitch` (cellular WWAN), Wi-Fi/BT firmware (`firmware-iwlwifi`, `firmware-realtek`, `firmware-atheros`), `polkitd` rules for non-root Wi-Fi/cellular management, and `mpv`.
+- **USB & hardware udev rules:** Android Auto USB rule, `gs_usb` SocketCAN rule bringing `can0` up automatically at **500 kbps in passive `listen-only` mode**, and `53-volta-gps.rules` marking dedicated USB GPS receivers with `ID_MM_DEVICE_IGNORE="1"` + `/dev/volta-gps` so `ModemManager` never steals your USB GPS and VoltaOS automatically prefers accurate 10 Hz USB GPS over cellular GPS.
+- **Security & updates:** Hardened `openssh-server` strictly on **port `2222`** (`PermitRootLogin no`, `ssh.socket` masked), **UFW firewall** enabled (`deny incoming`, only **`2222/tcp`** open), one-time default password change on first login (no recurring expiry), and **automatic Debian security updates** via `unattended-upgrades` with automatic reboots explicitly **disabled** (`Automatic-Reboot "false"`).
 
 Reboot and check boot timing over SSH (or press `Ctrl+Alt+F2` for a terminal):
 ```bash
