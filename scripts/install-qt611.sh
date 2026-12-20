@@ -45,7 +45,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     libnss3 libnspr4 libxtst6 libxdamage1 libxcomposite1 libxrandr2 libxfixes3 \
     libpulse0 libcups2t64 libdbus-1-3 libicu76 libfontconfig1 libfreetype6
 
-if [ "$FORCE" -eq 0 ] && [ -f "$QT_DIR/lib/cmake/Qt6/Qt6Config.cmake" ] && [ -f "$QT_DIR/lib/libQt6WebEngineQuick.so.6" ] && [ -f "$QT_DIR/lib/libQt6Location.so.6" ]; then
+if [ "$FORCE" -eq 0 ] && [ -f "$QT_DIR/lib/cmake/Qt6/Qt6Config.cmake" ] && [ -f "$QT_DIR/lib/libQt6WebEngineQuick.so.6" ] && [ -f "$QT_DIR/lib/libQt6Location.so.6" ] && [ -f "$QT_DIR/lib/libQt6QuickTimeline.so.6" ]; then
     say "Qt $QT_VER already installed at $QT_DIR (use --force to reinstall)"
     exit 0
 fi
@@ -60,7 +60,7 @@ mkdir -p "$HOME/Qt"
 python3 -m aqt install-qt linux desktop "$QT_VER" "$QT_ARCH" \
     -O "$HOME/Qt" \
     -m qt5compat qtimageformats qtlocation qtmultimedia qtpositioning \
-       qtquick3d qtshadertools qtvirtualkeyboard qtwaylandcompositor \
+       qtquick3d qtquicktimeline qtshadertools qtvirtualkeyboard qtwaylandcompositor \
        qtwebchannel qtwebengine qtwebsockets
 
 if [ ! -f "$QT_DIR/lib/cmake/Qt6/Qt6Config.cmake" ]; then
