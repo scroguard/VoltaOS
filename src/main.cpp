@@ -13,6 +13,7 @@
 #include <QQmlApplicationEngine>
 #include "LanguageManager.h"
 #include "CarModelManager.h"
+#include "MaintenanceManager.h"
 #include "ServiceManager.h"
 #include <QQmlContext>
 #include <QCoreApplication>
@@ -456,11 +457,13 @@ int main(int argc, char *argv[])
     NavigationManager navManager;
     CarlinkDongle carlink;          // CarPlay / Android Auto via dongle Carlinkit (src/carlink)
     GpsService gps;                 // serial GPS receiver (before: services/map_service.py)
+    MaintenanceManager maintenance; // vehicle maintenance schedule & odometer tracker
     SetupManager setup(projectDir(), &navManager);   // guided setup (keys.env)
     setup.logMissingDependencies();
 
-    QObject::connect(&app, &QGuiApplication::aboutToQuit, [&app]() {
+    QObject::connect(&app, &QGuiApplication::aboutToQuit, [&app, &maintenance]() {
         g_quitting = true;
+        maintenance.flush();
         // 1) Stops all the child processes: first the SIGTERM to all together, then a single
         //    wait (max 1.5 s in total). Before, it waited up to 1 s for each one.
         const auto kids = app.findChildren<QProcess *>();
@@ -519,6 +522,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("PhoneManager", &phoneManager);
     engine.rootContext()->setContextProperty("Nav", &navManager);
     engine.rootContext()->setContextProperty("Gps", &gps);
+    engine.rootContext()->setContextProperty("Maintenance", &maintenance);
     engine.rootContext()->setContextProperty("Carlink", &carlink);
     engine.rootContext()->setContextProperty("Setup", &setup);
     static UpdateManager updates;   // Settings > Updates (new AppImage from GitHub)

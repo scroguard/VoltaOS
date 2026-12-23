@@ -33,6 +33,7 @@ Rectangle {
         case "arcade":      return arcadeItem.currentUrl !== "" ? "#000000" : (lightTheme ? "#FFFFFF" : "#171717")
         case "toybox":      return lightTheme ? "#FFFFFF" : "#171717"
         case "calendar":
+        case "maintenance":
         case "bluetooth":   return lightTheme ? "#FFFFFF" : "#171717"
         case "camera":
         case "androidauto":
@@ -823,6 +824,19 @@ Rectangle {
             opacity: panel.activeApp === "calendar" ? 1 : 0
             visible: opacity > 0
             z: panel.activeApp === "calendar" ? 2 : 0
+            lightTheme: panel.lightTheme
+            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        }
+
+        MaintenanceApp {
+            id: maintenanceView
+            anchors.fill: parent
+            anchors.bottomMargin: panel.bottomInset
+            Behavior on anchors.bottomMargin { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+            opacity: panel.activeApp === "maintenance" ? 1 : 0
+            visible: opacity > 0
+            z: panel.activeApp === "maintenance" ? 2 : 0
+            enabled: panel.activeApp === "maintenance"
             lightTheme: panel.lightTheme
             Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         }

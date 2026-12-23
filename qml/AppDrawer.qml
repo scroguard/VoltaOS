@@ -98,6 +98,7 @@ Rectangle {
         { id: "localmusic",       name: qsTr("Music"),      icon: "qrc:/VoltaApp/icons/localmusic.svg"       },
         { id: "podcast",          name: "Podcasts",      icon: "qrc:/VoltaApp/icons/podcast.svg"     },
         { id: "calendar",         name: qsTr("Calendar"),   icon: drawer.calIcon    },
+        { id: "maintenance",      name: qsTr("Maintenance"), icon: "qrc:/VoltaApp/icons/maintenance.svg" },
         { id: "settings",         name: "Settings",     icon: "qrc:/VoltaApp/icons/settings.svg", drawerHidden: true },
         { id: "phone",            name: qsTr("Phone"),     icon: "qrc:/VoltaApp/icons/phone.svg"       },
         { id: "toybox",           name: "Toybox",       icon: "qrc:/VoltaApp/icons/toybox.svg"      },
@@ -319,6 +320,19 @@ Rectangle {
                             sourceSize: Qt.size(drawer.iconSize * 3, drawer.iconSize * 3)
                             fillMode: Image.PreserveAspectFit
                             smooth: true
+                        }
+
+                        // Maintenance due/overdue badge dot
+                        Rectangle {
+                            visible: modelData.id === "maintenance"
+                                     && typeof Maintenance !== "undefined"
+                                     && Maintenance.alertCount > 0
+                            width: 11 * drawer.u; height: width; radius: width / 2
+                            x: iconImg.x + iconImg.width - width * 0.65
+                            y: iconImg.y - height * 0.35
+                            color: (typeof Maintenance !== "undefined" && Maintenance.overdueCount > 0) ? "#ED4E3B" : "#F5A623"
+                            border.color: "#000000"; border.width: 1.5
+                            z: 4
                         }
 
                         MouseArea {

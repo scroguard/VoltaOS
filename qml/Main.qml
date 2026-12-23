@@ -282,6 +282,7 @@ Window {
     // GPS: true if a valid position arrived in the last few seconds (status bar icon)
     property bool   gpsFresh:      false
     property double _gpsLastFix:   0
+    property real   _gpsSpeedMph:  0
     // Settings › 3D car: we go back to the car view, where the adjustment / loading is done
     // during the car setup the music stops (the widgets are hidden)
     Connections {
@@ -295,8 +296,83 @@ Window {
         function onSetupRequested() { root.showCarView() }
         function onReloadRequested() { root.showCarView() }
     }
-    Connections { target: Gps; function onUpdated(d) { root._gpsLastFix = Date.now(); root.gpsFresh = true } }
+    Connections {
+        target: Gps
+        function onUpdated(d) {
+            root._gpsLastFix = Date.now()
+            root.gpsFresh = true
+            root._gpsSpeedMph = (d && d.speed !== undefined) ? (Number(d.speed) * 2.236936) : 0
+        }
+    }
     Timer { interval: 1000; repeat: true; running: true; onTriggered: root.gpsFresh = (Date.now() - root._gpsLastFix) < 4000 }
+
+    // ── Maintenance Tracking: auto-odometer integration & service reminders ──
+    property double _odoLastTickMs: 0
+    Timer {
+        id: odoTrackTimer
+        interval: 1000; repeat: true; running: true
+        onTriggered: {
+            var now = Date.now()
+            if (root._odoLastTickMs <= 0) { root._odoLastTickMs = now; return }
+            var dtSec = (now - root._odoLastTickMs) / 1000.0
+            root._odoLastTickMs = now
+            if (dtSec <= 0 || dtSec > 10) return
+            if (typeof Maintenance === "undefined" || !Maintenance.autoTrackMileage || Maintenance.odometerMiles <= 0) return
+
+            var mph = 0
+            if (carPanelItem && carPanelItem.canFresh && carPanelItem.canSpeedMph > 1.0) {
+                mph = carPanelItem.canSpeedMph
+            } else if (root.gpsFresh && root._gpsSpeedMph > 2.5) {
+                mph = root._gpsSpeedMph
+            }
+            if (mph > 0 && mph < 160) {
+                Maintenance.addDistanceMiles(mph * (dtSec / 3600.0))
+            }
+        }
+    }
+
+    function _notifyMaintenance(title, subtitle, hasOverdue) {
+        if (!title) return
+        notifStack.notify({
+            id: "maintenance",
+            iconType: "wrench",
+            iconColor: hasOverdue ? "#ED4E3B" : "#F5A623",
+            title: title,
+            subtitle: subtitle || "",
+            actionLabel: qsTr("Open"),
+            actionColor: hasOverdue ? "#ED4E3B" : "#2E78FF",
+            dismissible: true,
+            autoDismissMs: 0,
+            onAction: function() {
+                notifStack.dismiss("maintenance")
+                root.activeApp = "maintenance"
+                root.carFullScreen = false
+                root.appPanelFull = false
+                root.showGrid = false
+                dockBar.recordOpened("maintenance")
+            }
+        })
+    }
+
+    Timer {
+        id: maintStartupReminder
+        interval: 5500; running: true; repeat: false
+        onTriggered: {
+            if (typeof Maintenance !== "undefined" && Maintenance.alertCount > 0) {
+                root._notifyMaintenance(Maintenance.alertTitle, Maintenance.alertSubtitle, Maintenance.overdueCount > 0)
+            }
+        }
+    }
+
+    Connections {
+        target: typeof Maintenance !== "undefined" ? Maintenance : null
+        function onReminderTriggered(title, subtitle, hasOverdue) {
+            root._notifyMaintenance(title, subtitle, hasOverdue)
+        }
+        function onChanged() {
+            if (Maintenance.alertCount === 0) notifStack.dismiss("maintenance")
+        }
+    }
     Timer { id: carCoverTimer; interval: 600; onTriggered: root.carCovered = root.appPanelFull }
     property bool   slotMusic:     false   // bottom-left slot: false = blue bar, true = music player
     property real   slotPos:       0       // carousel position 0..1 (animated; follows the finger during the swipe)

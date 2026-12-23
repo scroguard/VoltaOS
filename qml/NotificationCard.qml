@@ -386,6 +386,18 @@ Rectangle {
                             c.beginPath(); c.arc(19 + dx*4.5, 23, 1.4, 0, Math.PI*2); c.fill()
                         }
                         break
+                    case "wrench":
+                        // Service wrench icon for maintenance reminders
+                        c.beginPath()
+                        c.moveTo(15, 31); c.lineTo(25, 21)
+                        c.stroke()
+                        c.beginPath()
+                        c.arc(28.5, 17.5, 5.2, 0.45, Math.PI * 1.95)
+                        c.stroke()
+                        c.beginPath()
+                        c.arc(15, 31, 2.2, 0, Math.PI * 2)
+                        c.fillStyle = "#FFFFFF"; c.fill()
+                        break
                     case "info":
                     default:
                         c.beginPath(); c.arc(23,17,2.5,0,Math.PI*2); c.fillStyle="#FFFFFF"; c.fill()

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3A7BFF"/>
+      <stop offset="1" stop-color="#1449B8"/>
+    </linearGradient>
+    <linearGradient id="wrenchGrad" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D7E5FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bgGrad)"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+  <path fill="url(#wrenchGrad)" d="M46.6 25.1c-1.8 4.2-6.4 6.5-10.9 5.4L23.5 42.7c-1.5 1.5-4 1.5-5.5 0l-.7-.7c-1.5-1.5-1.5-4 0-5.5l12.2-12.2c-1.1-4.5 1.2-9.1 5.4-10.9 2.6-1.1 5.6-.9 8 .4.6.3.7 1.1.2 1.6l-4.5 4.5c-.4.4-.5 1-.2 1.5l1.7 2.5c.3.4.9.6 1.4.4l.1-.1 4.6-4.6c.5-.5 1.3-.4 1.6.2 1.3 2.4 1.5 5.3.4 7.9zM21.1 38.2a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/>
+</svg>

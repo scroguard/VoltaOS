@@ -378,6 +378,20 @@ Item {
                 Behavior on scale { NumberAnimation { duration: 120 } }
             }
 
+            // Maintenance due/overdue badge dot on dock icon
+            Rectangle {
+                visible: iconItem.appId === "maintenance"
+                         && !dock.editMode
+                         && typeof Maintenance !== "undefined"
+                         && Maintenance.alertCount > 0
+                width: 12; height: 12; radius: 6
+                x: dockIconImg.x + dockIconImg.width - 7
+                y: dockIconImg.y - 3
+                color: (typeof Maintenance !== "undefined" && Maintenance.overdueCount > 0) ? "#ED4E3B" : "#F5A623"
+                border.color: "#000000"; border.width: 1.5
+                z: 4
+            }
+
             Rectangle {
                 visible: iconItem.isActive && !dock.editMode
                 width: 22; height: 2; radius: 1

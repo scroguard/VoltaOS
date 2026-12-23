@@ -22,6 +22,8 @@ Item {
 
     // Exposed to allow resetting the 3D view from outside (Main.qml).
     property alias car3DView: car3DView
+    readonly property bool canFresh: mainRect.canFresh
+    readonly property real canSpeedMph: mainRect.canSpeedMph
 
     signal car3DLoaded()
     signal dragStarted(real globalX)
@@ -71,6 +73,7 @@ Item {
         property string canGear:        "P"
         property string canSpeedValue:  "0"
         property string canSpeedUnit:   "mph"
+        property real   canSpeedMph:    0
         property real   canSpeedBarPct: 0
         property bool   _canPollBusy:   false
 
@@ -97,9 +100,11 @@ Item {
                         if (d.fresh) {
                             mainRect.canGear = d.gear ? String(d.gear) : "P"
                             mainRect.canSpeedValue = String(d.speedDisplay !== undefined ? d.speedDisplay : 0)
+                            mainRect.canSpeedMph = Number(d.speedMph || 0)
                             mainRect.canSpeedBarPct = Number(d.speedBarPct || 0)
                         } else {
                             mainRect.canSpeedValue = "0"
+                            mainRect.canSpeedMph = 0
                             mainRect.canSpeedBarPct = 0
                         }
                     } catch (e) {}

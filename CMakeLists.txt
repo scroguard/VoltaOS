@@ -81,6 +81,8 @@ qt_add_executable(VoltaOS
     ${CMAKE_CURRENT_BINARY_DIR}/AaCert.cpp
     src/core/LanguageManager.cpp
     src/core/CarModelManager.cpp
+    src/core/MaintenanceManager.cpp
+    src/core/MaintenanceManager.h
     src/core/ServiceManager.cpp
     src/core/ServiceManager.h
     src/core/LanguageManager.h
@@ -248,6 +250,7 @@ qt_add_qml_module(VoltaOS
         qml/Theater.qml
         qml/Arcade.qml
         qml/CalendarApp.qml
+        qml/MaintenanceApp.qml
         qml/LyricsPanel.qml
         qml/LyricsSheet.qml
         qml/BrowserApp.qml
@@ -316,6 +319,7 @@ qt_add_qml_module(VoltaOS
         assets/icons/arrow.svg
         assets/icons/map-arrow.svg   assets/icons/map-pin.svg
         assets/icons/calendar.svg
+        assets/icons/maintenance.svg
         assets/icons/lyrics.svg
         assets/icons/camera.svg
         assets/icons/toybox.svg
